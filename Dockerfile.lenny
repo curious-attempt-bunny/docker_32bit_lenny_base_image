@@ -1,4 +1,10 @@
 from debian:buster-slim as builder
+
+# buster is EOL; its repos moved off the regular mirrors, so repoint sources.list at the archive
+run echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.list && \
+    echo "deb http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list && \
+    echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+
 run apt-get -qq update && apt-get -q install --assume-yes debootstrap
 
 run debootstrap --arch i386 --variant=minbase --include=wget,make,libc6-dev,gcc-3.3 lenny /work http://snapshot.debian.org/archive/debian/20070730T000000Z/
